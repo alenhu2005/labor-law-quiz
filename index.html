@@ -138,6 +138,81 @@ var contestTimer = null;
 var BOARD_URL = "https://script.google.com/macros/s/AKfycbxt9nv-3ooSfjwgRIHTp4h2c89W1NRd9MTLU72S9RYZXeJimiaF6hCpd9VY_wq1OByKVQ/exec";
 
 function makeQueue(qs){ return shuffle(qs).map(function(q){ return {q:q, order:shuffle([0,1,2,3])}; }); }
+
+/* ---- 抽題（不放回，避免重複感） ----
+   舊做法每場獨立洗牌抽 10 題，場與場之間不記得抽過什麼，連玩幾場就會
+   一直撞到寫過的題；同一場也可能抽到同一段法條敘述、同一主題好幾題。
+   現在改成洗牌袋：500 題抽過就移出袋子，連玩下一場接著抽沒出過的，
+   整袋抽完（約 50 場）才重新洗牌，且重洗後第一場不抽上一場的題。
+   同一場另外限制：法條敘述不重複、同一主題最多 2 題、近乎同題的
+   相似題不同場出現（也不接在上一場的相似題後面）。袋子快抽完、
+   湊不出符合限制的 10 題時，才逐步放寬限制，保證每場都有 10 題。
+   記憶只在本次開啟頁面期間，重新整理後重新洗牌。 */
+var SIMILAR_GROUPS = [
+  ["art9-06","art9-25","art9-34"],["filing-10","hours-51"],["art12-03","art12-27"],
+  ["service-05","service-44"],["service-08","service-28"],["service-10","service-47"],
+  ["art9-03","art9-07"],["art9-04","art9-08"],["art9-05","art9-10"],["art9-09","art9-21"],
+  ["hours-01","hours-32"],["hours-03","hours-23"],["hours-04","hours-30"],
+  ["filing-14","hours-69"],["art12-11","art12-21"],["hours-19","hours-73"],
+  ["hours-25","hours-26"],["hours-29","hours-40"],["wage-20","wage-22"],
+  ["dispatch-27","dispatch-38"],["rules-32","rules-33"],["filing-12","filing-38"],
+  ["rules-08","rules-43","rules-52"],["art12-08","art12-37"],["service-03","service-22"],
+  ["dispatch-09","dispatch-26"],["source-11","source-18"],["rules-50","art12-51"],
+  ["wage-13","wage-25"]
+];
+var similarOf = {};
+SIMILAR_GROUPS.forEach(function(g){ g.forEach(function(id){ similarOf[id] = g; }); });
+var drawBag = [];            /* 本輪洗牌還沒抽過的題目 */
+var lastRoundIds = {};       /* 上一場抽到的題目 id */
+var lastRoundSimilar = {};   /* 與上一場題目近乎同題的題目 id */
+
+function pickFromBag(){
+  /* [同一主題上限, 同一段法條敘述上限, 隔開相似題, 隔開上一場的相似題] */
+  var levels = [
+    [2,1,true,true],[2,1,true,false],[3,1,true,false],[3,2,true,false],
+    [99,99,true,false],[99,99,false,false]
+  ];
+  for(var li=0; li<levels.length; li++){
+    var topicCap=levels[li][0], contextCap=levels[li][1],
+        avoidSimilar=levels[li][2], avoidLastSimilar=levels[li][3];
+    for(var attempt=0; attempt<80; attempt++){
+      var pool=shuffle(drawBag), picked=[], contextCount={}, topicCount={}, blocked={};
+      if(avoidSimilar && avoidLastSimilar)
+        for(var bid in lastRoundSimilar) blocked[bid]=true;
+      for(var i=0; i<pool.length && picked.length<10; i++){
+        var q=pool[i];
+        if((contextCount[q.context]||0) >= contextCap) continue;
+        if((topicCount[q.topic]||0) >= topicCap) continue;
+        if(avoidSimilar && blocked[q.id]) continue;
+        picked.push(q);
+        contextCount[q.context]=(contextCount[q.context]||0)+1;
+        topicCount[q.topic]=(topicCount[q.topic]||0)+1;
+        if(similarOf[q.id]) similarOf[q.id].forEach(function(id){ blocked[id]=true; });
+      }
+      if(picked.length===10) return picked;
+    }
+  }
+  return drawBag.slice(0,10);
+}
+function drawQuestions(){
+  if(drawBag.length < 10){
+    var keepIds={};
+    drawBag.forEach(function(q){ keepIds[q.id]=true; });
+    var rest=QUESTIONS.filter(function(q){ return !keepIds[q.id] && !lastRoundIds[q.id]; });
+    drawBag=drawBag.concat(shuffle(rest));
+  }
+  var picked=pickFromBag(), pickedIds={};
+  picked.forEach(function(q){ pickedIds[q.id]=true; });
+  drawBag=drawBag.filter(function(q){ return !pickedIds[q.id]; });
+  lastRoundIds=pickedIds;
+  lastRoundSimilar={};
+  picked.forEach(function(q){
+    if(similarOf[q.id]) similarOf[q.id].forEach(function(id){
+      if(!pickedIds[id]) lastRoundSimilar[id]=true;
+    });
+  });
+  return picked;
+}
 /* ---- 共用片段 ---- */
 function questionCard(item, chosen, revealed){
   var q=item.q, h='<section class="card"><span class="tag">'+esc(topicLabel(q.topic))+'</span>';
@@ -344,7 +419,7 @@ function contestStart(){
   var c=state.contest;
   if(!name){ c.error="請先輸入名字，才能上排行榜。"; render(); return; }
   if(name.length>12){ c.error="名字最多 12 個字。"; render(); return; }
-  state.contest={phase:"running",name:name,error:"",items:makeQueue(shuffle(QUESTIONS).slice(0,10)),
+  state.contest={phase:"running",name:name,error:"",items:makeQueue(drawQuestions()),
     idx:0,chosen:null,answered:false,timedOut:false,leftMs:30000,score:0,correct:0,
     lastPoints:0,lastBase:0,lastBonus:0,streak:0,notesOpen:false,submitStatus:"",submitted:false};
   render(); scrollTop(); startContestTimer();
