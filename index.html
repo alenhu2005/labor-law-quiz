@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>勞動法比賽</title>
+<title>勞動法考試</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -26,10 +26,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
 button{font:inherit;cursor:pointer;min-height:36px;color:inherit;background:none;border:none}
 button:disabled{cursor:default}
 .wrap{max-width:48rem;margin:0 auto;padding:0 1rem}
-header{padding-top:1rem}
-.exam-info{text-align:center;font-size:.8rem;color:var(--dim);margin:0;line-height:1.6}
-  background:var(--surface-alt);border-radius:var(--radius);padding:.25rem}
-main{padding:1rem 0 7rem}
+main{padding:2rem 0 7rem}
   border-radius:999px;padding:.4rem .75rem;font-size:.8rem;font-weight:500}
 .card{margin-top:.75rem;border:1px solid var(--border);background:var(--surface);
   border-radius:var(--radius);padding:1.25rem;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -101,9 +98,6 @@ h3.group{font-family:var(--serif);font-size:1.1rem;margin:1.5rem 0 .5rem}
   background:var(--bg);color:var(--text)}
 .name-input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .err{color:var(--red);font-size:.9rem;margin:.5rem 0 0}
-.rules{list-style:none;margin:1rem auto 0;padding:0;max-width:24rem;text-align:left;
-  display:grid;gap:.35rem;color:var(--dim);line-height:1.65;font-size:.95rem}
-.rules b{color:var(--text)}
 .contest-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .contest-score{font-family:var(--serif);font-size:1.15rem;font-weight:900}
 .count-bar{height:8px;background:var(--surface-alt);border-radius:999px;overflow:hidden;margin-top:.5rem}
@@ -124,9 +118,6 @@ h3.group{font-family:var(--serif);font-size:1.1rem;margin:1.5rem 0 .5rem}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <p class="exam-info">勞動法理論與實務 · 期末考 12/21（一）18:45–20:45 · 綜合一館 A402 · 選擇題 10 題 40 分</p>
-</header>
 <main class="wrap" id="app"></main>
 <div id="bottom"></div>
 <script>
@@ -263,20 +254,12 @@ function loadBoard(){
 function contestView(){
   var c=state.contest;
   if(c.phase==="intro"){
-    return '<section class="panel" style="margin-top:0"><h2>比賽模式</h2>'
-      +'<p class="desc">輸入名字，和同學在不同手機比同一張排行榜。</p>'
-      +'<label class="dim" for="contest-name" style="display:block;margin-top:1rem">你的名字（會顯示在排行榜）</label>'
-      +'<input class="name-input" id="contest-name" type="text" maxlength="12" autocomplete="off"'
+    return '<section class="panel" style="margin-top:0"><h2>勞動法考試</h2>'
+      +'<p class="desc">10 題，每題 30 秒，答完上排行榜。</p>'
+      +'<input class="name-input" id="contest-name" type="text" maxlength="12" autocomplete="off" aria-label="你的名字"'
       +' placeholder="輸入你的名字" value="'+esc(c.name)+'">'
       +(c.error?'<p class="err" role="alert">'+esc(c.error)+'</p>':'')
-      +'<ul class="rules">'
-      +'<li>・從 500 題隨機抽 <b>10 題</b>，每題限時 <b>30 秒</b>，逾時算答錯計 0 分，顯示答案後自動下一題。</li>'
-      +'<li>・答對得 <b>50 分＋速度分</b>：剩餘秒數 ÷ 30 × 50，四捨五入。</li>'
-      +'<li>・秒答最高 <b>100 分</b>，壓線答對約 50 分，答錯或逾時 0 分。</li>'
-      +'<li>・<b>連對加成</b>：連續答對第 2 題起，每題額外加（連對數－1）× 10 分，每題上限 +50 分（連對 2：+10、3：+20、4：+30、5：+40、6 以上：+50）；答錯或逾時連對歸零。</li>'
-      +'<li>・理論滿分 <b>1350 分</b>（基礎速度 1000＋連對加成 350）。</li>'
-      +'<li>・結束自動把名字與分數送上排行榜，排行榜每人只顯示最高分。</li></ul>'
-      +'<p style="margin-top:1.25rem"><button type="button" class="btn" data-action="contest-start" style="padding:.85rem 2.2rem">開始比賽</button></p>'
+      +'<p style="margin-top:1.25rem"><button type="button" class="btn" data-action="contest-start" style="padding:.85rem 2.2rem">開始考試</button></p>'
       +'</section>'+boardView();
   }
   if(c.phase==="done"){
