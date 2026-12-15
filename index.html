@@ -179,7 +179,7 @@ function wrongList(){
 }
 
 /* ---- 狀態 ---- */
-var state = { mode:"drill", filter:"all", drill:null, redo:null, confirmingReset:false,
+var state = { mode:"contest", filter:"all", drill:null, redo:null, confirmingReset:false,
   exam:{phase:"intro", items:[], answers:[], idx:0, left:1200, results:null},
   contest:{phase:"intro", name:"", error:"", items:[], idx:0, chosen:null, answered:false,
     timedOut:false, leftMs:30000, score:0, correct:0, lastPoints:0, lastBase:0, lastBonus:0, streak:0, notesOpen:false,
@@ -456,7 +456,7 @@ function contestView(){
       +'<p class="desc">輸入名字，和同學在不同手機比同一張排行榜。</p>'
       +'<label class="dim" for="contest-name" style="display:block;margin-top:1rem">你的名字（會顯示在排行榜）</label>'
       +'<input class="name-input" id="contest-name" type="text" maxlength="12" autocomplete="off"'
-      +' placeholder="例如：明皓" value="'+esc(c.name)+'">'
+      +' placeholder="輸入你的名字" value="'+esc(c.name)+'">'
       +(c.error?'<p class="err" role="alert">'+esc(c.error)+'</p>':'')
       +'<ul class="rules">'
       +'<li>・從 500 題隨機抽 <b>10 題</b>，每題限時 <b>30 秒</b>，逾時算答錯計 0 分，顯示答案後自動下一題。</li>'
@@ -702,7 +702,7 @@ document.addEventListener("input",function(ev){
 document.addEventListener("keydown",function(ev){
   if(ev.key==="Enter" && ev.target && ev.target.id==="contest-name"){ ev.preventDefault(); contestStart(); }
 });
-render();
+render(); loadBoard();
 </script>
 </body>
 </html>
